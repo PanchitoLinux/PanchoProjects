@@ -214,12 +214,18 @@
         </main>
     </div>
 
-    <section id="famidash" class="famidash">
+        <section id="famidash" class="famidash">
         <h2>Famidash (Geometry Dash de NES)</h2>
         <p class="hint">Juego portado por PanchoProjects. Controles: flechas para moverte, X para saltar. Solo en teclado.</p>
-        <div id="game"></div>
-        <p class="hint">¿El juego no carga? <a href="https://html-classic.itch.zone/html/18004399/index.html"
-                target="_blank" rel="noopener">Probar la versión de itch.io</a>.</p>
+        <div id="game" class="game-wrap">
+            <div class="game-placeholder" id="game-placeholder">
+                <p class="game-placeholder-title">Famidash</p>
+                <p class="hint">Haz clic para cargar el emulador.</p>
+                <button id="play-famidash" class="play-btn" type="button">&#9654; Jugar</button>
+            </div>
+        </div>
+        <p class="hint">El juego no carga? <a href="https://html-classic.itch.zone/html/18004399/index.html"
+                target="_blank" rel="noopener">Probar la version de itch.io</a>.</p>
     </section>
 
     <footer>
@@ -322,15 +328,41 @@
     </script>
 
     <script>
-        window.EJS_player = '#game';
-        window.EJS_core = 'nes';
-        window.EJS_nesOptions = { core: 'fceumm' };
-        window.EJS_gameName = 'Famidash';
-        window.EJS_gameUrl = 'famidash.nes';
-        window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
-        window.EJS_startOnLoaded = true;
+        (function () {
+            var btn = document.getElementById('play-famidash');
+            var placeholder = document.getElementById('game-placeholder');
+            if (!btn) return;
+            var started = false;
+            btn.addEventListener('click', function () {
+                if (started) return;
+                started = true;
+                btn.disabled = true;
+                btn.textContent = 'Cargando...';
+                window.EJS_player = '#game';
+                window.EJS_core = 'nes';
+                window.EJS_nesOptions = { core: 'fceumm' };
+                window.EJS_gameName = 'Famidash';
+                window.EJS_gameUrl = 'famidash.nes';
+                window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+                window.EJS_startOnLoaded = true;
+                var s = document.createElement('script');
+                s.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+                s.onload = function () {
+                    if (placeholder) placeholder.style.display = 'none';
+                };
+                s.onerror = function () {
+                    started = false;
+                    btn.disabled = false;
+                    btn.textContent = 'Reintentar';
+                    if (placeholder) {
+                        var msg = placeholder.querySelector('.hint');
+                        if (msg) msg.textContent = 'No se pudo cargar el emulador. Revisa tu conexion o usa el enlace de itch.io.';
+                    }
+                };
+                document.body.appendChild(s);
+            });
+        })();
     </script>
-    <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
 
 </body>
 
